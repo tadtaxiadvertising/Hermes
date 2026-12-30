@@ -6,8 +6,6 @@
 # - Terminal backend: local (commands run inside the container)
 # - Memory-compressed conversations to stay within context limits
 # - No TUI/Dashboard (access via API server or messaging platforms only)
-# - Full TAD DOOH project access via GITHUB_PAT env var
-# - Memory seeded with TAD project knowledge at deploy time
 # =============================================================================
 
 model:
@@ -103,7 +101,7 @@ stt:
 
 tool_loop_guardrails:
   warnings_enabled: true
-  hard_stop_enabled: false
+  hard_stop_enabled: true
 
 session_reset:
   mode: both

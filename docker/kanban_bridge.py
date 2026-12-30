@@ -41,11 +41,11 @@ def main(argv):
     req = json.loads(raw.decode("utf-8-sig"))
     cmd = command(board, req)
     if mode == "serve":
-        return subprocess.run(cmd, stdin=subprocess.DEVNULL, timeout=60).returncode
+        return subprocess.run(cmd, stdin=subprocess.DEVNULL, timeout=60, check=False).returncode
     if mode == "send":
         ssh = ["ssh", "-T", "-oBatchMode=yes", "-oStrictHostKeyChecking=yes",
                "-oConnectTimeout=10", "hermes-" + board, "kanban"]
-        return subprocess.run(ssh, input=json.dumps(req).encode() + b"\n", timeout=80).returncode
+        return subprocess.run(ssh, input=json.dumps(req).encode() + b"\n", timeout=80, check=False).returncode
     raise ValueError
 
 

@@ -1,0 +1,36 @@
+name: Easypanel image and offline handoff
+on:
+  push:
+    branches: [codex/hermes-1f2b9e08-sync]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+      - run: docker build -t hermes-candidate .
+      - name: Verify commands and board persistence without provider access
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker volume create test-home
+          run() {
+            docker run --rm -i --network none -v test-home:/opt/data hermes-candidate "$@"
+          }
+          run --version
+          run peer --help
+          run python3 docker/check_bridge.py
+          run kanban boards create tad
+          run kanban boards create interpreters
+          bridge() { run python3 docker/kanban_bridge.py serve "$1"; }
+          for attempt in 1 2; do
+            echo '{"op":"handoff","id":"fixture-01","text":"offline smoke"}' | bridge tad
+          done
+          echo '{"op":"list"}' | bridge tad > first.log
+          echo '{"op":"list"}' | bridge interpreters > second.log
+          test "$(grep -o 'Handoff fixture-01' first.log | wc -l)" -eq 1
+          ! grep -q 'Handoff fixture-01' second.log
